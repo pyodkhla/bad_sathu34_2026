@@ -161,8 +161,14 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
  <div class="acts" id="acts">
   <button id="bUndo" data-i="undo">ย้อนแต้ม</button>
   <button id="bReset" data-i="reset">เริ่มนับใหม่</button>
+  <button id="bKey" data-i="keyIn">ใส่คะแนนเอง</button>
   <button id="bEdit" data-i="editNames">แก้ชื่อผู้เล่น</button>
  </div>
+ <form class="edit" id="key">
+  <input id="kA" type="number" min="0" max="21" inputmode="numeric" style="border-color:var(--a)" aria-label="A">
+  <input id="kB" type="number" min="0" max="21" inputmode="numeric" style="border-color:var(--b)" aria-label="B">
+  <button type="submit" data-i="save" style="border:2px solid var(--line);background:var(--sun);border-radius:99px;min-height:44px;font-weight:700">บันทึก</button>
+ </form>
  <form class="edit" id="edit">
   <input id="e0" aria-label="A1"><input id="e2" aria-label="B1">
   <input id="e1" aria-label="A2"><input id="e3" aria-label="B2">
@@ -185,7 +191,7 @@ signin:"ยังไม่ได้ตั้งค่า Firebase (config.js)",l
 court:"คอร์ท",time:"เวลา",live:"กำลังแข่ง",pending:"รอแข่ง",done:"จบแล้ว",next:"คู่ถัดไป",allDone:"แข่งครบทุกคู่แล้ว",
 rankNote:"นับเฉพาะคู่ที่จบแล้ว เรียงตามจำนวนชนะ แล้วตามแต้มได้เสีย",hPlayer:"ผู้เล่น",hP:"แข่ง",hW:"ชนะ",hL:"แพ้",hPF:"แต้มได้",hPA:"แต้มเสีย",
 foot:"ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม",
-undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",editNames:"แก้ชื่อผู้เล่น",save:"บันทึก",plus:"+1 แต้ม",
+undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",editNames:"แก้ชื่อผู้เล่น",keyIn:"ใส่คะแนนเอง",badScore:"คะแนนต้องอยู่ระหว่าง 0–21 และชนะได้ฝั่งเดียว",save:"บันทึก",plus:"+1 แต้ม",
 wins:"ชนะ!",readOnly:"ลิงก์นี้ดูได้อย่างเดียว",saveErr:"บันทึกไม่สำเร็จ ลองอีกครั้ง",resetQ:"กดอีกครั้งเพื่อล้างคะแนนคู่นี้",tapToScore:"แตะฝั่งที่ได้แต้ม",full:"ฐานข้อมูลเต็ม"},
 en:{title:"Sathu 34 Doubles Badminton",sub:"19 Dec 2026 · 4 courts · one game to 21",nLive:"Courts now",nSched:"Schedule",nPlay:"Player ranking",
 loading:"Loading scores…",slow:"Can't reach live scores yet, retrying…",stale:"Scores may be out of date",liveNote:"Live · updates automatically",
@@ -193,7 +199,7 @@ signin:"Firebase is not set up (config.js)",login:"Sign in",logout:"Sign out",im
 court:"Court",time:"Time",live:"Playing",pending:"Up next",done:"Finished",next:"Next match",allDone:"All matches finished",
 rankNote:"Finished matches only, ranked by wins, then point difference",hPlayer:"Player",hP:"Played",hW:"Won",hL:"Lost",hPF:"Pts for",hPA:"Pts against",
 foot:"Everyone with this link sees scores update together · Scorers tap a match to add points",
-undo:"Undo point",reset:"Restart match",editNames:"Edit names",save:"Save",plus:"+1 point",
+undo:"Undo point",reset:"Restart match",editNames:"Edit names",keyIn:"Type score",badScore:"Scores must be 0–21 with only one winner",save:"Save",plus:"+1 point",
 wins:"wins!",readOnly:"This link is view only",saveErr:"Couldn't save, try again",resetQ:"Tap again to clear this match",tapToScore:"Tap the side that won the rally",full:"Database is full"}};
 let lang="th";try{lang=localStorage.getItem("bdLang")||"th"}catch(e){}
 const t=k=>T[lang][k]??k;
@@ -318,17 +324,22 @@ function renderDlg(){
  const st=$("dState");
  st.textContent=m.w?`${(m.w==="a"?m.a:m.b).join(" + ")} ${t("wins")}`:m.st==="live"?t("live"):ro?t("pending"):t("tapToScore");
  $("acts").style.display=ro?"none":"flex";
- if(ro)$("edit").classList.remove("on");
+ if(ro){$("edit").classList.remove("on");$("key").classList.remove("on")}
 }
-function openDlg(id){openId=id;resetArm=0;$("dMsg").textContent=canW===false?t("readOnly"):"";$("edit").classList.remove("on");renderDlg();const d=$("dlg");if(!d.open)d.showModal()}
+function openDlg(id){openId=id;resetArm=0;$("dMsg").textContent=canW===false?t("readOnly"):"";$("edit").classList.remove("on");$("key").classList.remove("on");renderDlg();const d=$("dlg");if(!d.open)d.showModal()}
 $("dlg").addEventListener("close",()=>{openId=null});
 $("dClose").addEventListener("click",()=>$("dlg").close());
 $("padA").addEventListener("click",()=>point("a"));
 $("padB").addEventListener("click",()=>point("b"));
 $("bUndo").addEventListener("click",undo);
 $("bReset").addEventListener("click",reset);
-$("bEdit").addEventListener("click",()=>{const m=cur(openId);if(!m)return;const e=$("edit");e.classList.toggle("on");
+$("bEdit").addEventListener("click",()=>{const m=cur(openId);if(!m)return;$("key").classList.remove("on");const e=$("edit");e.classList.toggle("on");
  [m.a?.[0],m.a?.[1],m.b?.[0],m.b?.[1]].forEach((v,i)=>$("e"+i).value=v||"")});
+$("bKey").addEventListener("click",()=>{const m=cur(openId);if(!m)return;$("edit").classList.remove("on");const k=$("key");k.classList.toggle("on");$("kA").value=m.sa|0;$("kB").value=m.sb|0;if(k.classList.contains("on"))$("kA").focus()});
+$("key").addEventListener("submit",ev=>{ev.preventDefault();const m=cur(openId);if(!m)return;
+ const a=Number($("kA").value),b=Number($("kB").value);
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>WIN||b>WIN||(a===WIN&&b===WIN)){$("dMsg").textContent=t("badScore");return}
+ $("dMsg").textContent="";push(openId,stateFrom(m,"a".repeat(a)+"b".repeat(b)));$("key").classList.remove("on")});
 $("edit").addEventListener("submit",ev=>{ev.preventDefault();const v=i=>$("e"+i).value.trim();
  push(openId,{a:[v(0),v(1)],b:[v(2),v(3)]});$("edit").classList.remove("on")});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-w]");if(el&&db)openDlg(el.dataset.w)});
