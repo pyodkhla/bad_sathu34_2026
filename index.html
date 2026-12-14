@@ -234,7 +234,7 @@ function setNote(k){noteKey=k;const n=$("note");n.textContent="";if(k==="liveNot
 
 function teamHTML(m,side){
  const p=side==="a"?m.a:m.b,sc=side==="a"?m.sa:m.sb,col=side==="a"?"#ff6f87":"#4f9dff";
- return `<div class="team t${side}${m.w===side?" win":""}"><div class="duo">${chibi(p?.[0],col)}${chibi(p?.[1],col)}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div></div>`;
+ return `<div class="team t${side}${m.w===side?" win":""}"><div class="duo">${(p||[]).filter(Boolean).map(x=>chibi(x,col)).join("")}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div></div>`;
 }
 function renderLive(){
  const out=[];
@@ -318,7 +318,7 @@ function renderDlg(){
  $("dTitle").textContent=`${t("court")} ${m.c} · ${m.t}`;
  const ro=canW===false;
  const pad=(side)=>{const p=side==="a"?m.a:m.b,sc=side==="a"?m.sa:m.sb,col=side==="a"?"#ffd0d8":"#d3e6ff";
-  return `<div class="duo">${chibi(p?.[0],col)}${chibi(p?.[1],col)}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div>${ro||m.w?"":`<span class="plus">${t("plus")}</span>`}`};
+  return `<div class="duo">${(p||[]).filter(Boolean).map(x=>chibi(x,col)).join("")}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div>${ro||m.w?"":`<span class="plus">${t("plus")}</span>`}`};
  $("padA").innerHTML=pad("a");$("padB").innerHTML=pad("b");
  $("padA").disabled=$("padB").disabled=ro||!!m.w;
  const st=$("dState");
@@ -341,7 +341,7 @@ $("key").addEventListener("submit",ev=>{ev.preventDefault();const m=cur(openId);
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>WIN||b>WIN||(a===WIN&&b===WIN)){$("dMsg").textContent=t("badScore");return}
  $("dMsg").textContent="";push(openId,stateFrom(m,"a".repeat(a)+"b".repeat(b)));$("key").classList.remove("on")});
 $("edit").addEventListener("submit",ev=>{ev.preventDefault();const v=i=>$("e"+i).value.trim();
- push(openId,{a:[v(0),v(1)],b:[v(2),v(3)]});$("edit").classList.remove("on")});
+ push(openId,{a:[v(0),v(1)].filter(Boolean),b:[v(2),v(3)].filter(Boolean)});$("edit").classList.remove("on")});
 document.addEventListener("click",e=>{const el=e.target.closest("[data-w]");if(el&&db)openDlg(el.dataset.w)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.w&&db){e.preventDefault();openDlg(e.target.dataset.w)}});
 $("lth").addEventListener("click",()=>{lang="th";try{localStorage.setItem("bdLang",lang)}catch(e){}applyLang()});
