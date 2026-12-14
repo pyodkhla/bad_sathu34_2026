@@ -139,11 +139,11 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
  </tr></thead><tbody></tbody></table></div>
 </section>
 <footer><span data-i="foot">ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม</span>
- <div class="acts" style="margin-top:10px"><button id="bLogin" data-i="login">เข้าสู่ระบบกรรมการ</button><button id="bImport" data-i="import" hidden>นำเข้าตารางแข่ง</button><span id="who"></span></div></footer>
+ <div class="acts" style="margin-top:10px"><button id="bLogin" data-i="login">เข้าสู่ระบบ</button><button id="bImport" data-i="import" hidden>นำเข้าตารางแข่ง</button><span id="who"></span></div></footer>
 </div>
 
 <dialog id="lg"><form class="dl" id="lgf">
- <div class="dh"><strong data-i="login">เข้าสู่ระบบกรรมการ</strong><button type="button" id="lgClose" aria-label="close">×</button></div>
+ <div class="dh"><strong data-i="login">เข้าสู่ระบบ</strong><button type="button" id="lgClose" aria-label="close">×</button></div>
  <div class="edit on" style="grid-template-columns:1fr">
   <input id="lu" autocomplete="username" data-ph="user" placeholder="Username" required>
   <input id="lp" type="password" autocomplete="current-password" data-ph="pass" placeholder="Password" required>
@@ -181,7 +181,7 @@ const WIN=21;
 const T={
 th:{title:"สาธุ 34 แบดมินตันคู่",sub:"19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม",nLive:"สนามตอนนี้",nSched:"ตารางแข่ง",nPlay:"อันดับผู้เล่น",
 loading:"กำลังโหลดคะแนน…",slow:"ยังเชื่อมต่อคะแนนไม่ได้ กำลังลองใหม่…",stale:"คะแนนอาจยังไม่ล่าสุด",liveNote:"ถ่ายทอดสด · อัปเดตอัตโนมัติ",
-signin:"ยังไม่ได้ตั้งค่า Firebase (config.js)",login:"เข้าสู่ระบบกรรมการ",logout:"ออกจากระบบ",import:"นำเข้าตารางแข่ง",notScorer:"บัญชีนี้ไม่ใช่กรรมการ",user:"ชื่อผู้ใช้",pass:"รหัสผ่าน",badLogin:"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",empty:"ยังไม่มีตารางแข่ง",recent:"จบล่าสุด",noRecent:"ยังไม่มีคู่ที่จบ",
+signin:"ยังไม่ได้ตั้งค่า Firebase (config.js)",login:"เข้าสู่ระบบ",logout:"ออกจากระบบ",import:"นำเข้าตารางแข่ง",notScorer:"บัญชีนี้ไม่ใช่กรรมการ",user:"ชื่อผู้ใช้",pass:"รหัสผ่าน",badLogin:"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",empty:"ยังไม่มีตารางแข่ง",recent:"จบล่าสุด",noRecent:"ยังไม่มีคู่ที่จบ",
 court:"คอร์ท",time:"เวลา",live:"กำลังแข่ง",pending:"รอแข่ง",done:"จบแล้ว",next:"คู่ถัดไป",allDone:"แข่งครบทุกคู่แล้ว",
 rankNote:"นับเฉพาะคู่ที่จบแล้ว เรียงตามจำนวนชนะ แล้วตามแต้มได้เสีย",hPlayer:"ผู้เล่น",hP:"แข่ง",hW:"ชนะ",hL:"แพ้",hPF:"แต้มได้",hPA:"แต้มเสีย",
 foot:"ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม",
@@ -189,7 +189,7 @@ undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",edi
 wins:"ชนะ!",readOnly:"ลิงก์นี้ดูได้อย่างเดียว",saveErr:"บันทึกไม่สำเร็จ ลองอีกครั้ง",resetQ:"กดอีกครั้งเพื่อล้างคะแนนคู่นี้",tapToScore:"แตะฝั่งที่ได้แต้ม",full:"ฐานข้อมูลเต็ม"},
 en:{title:"Sathu 34 Doubles Badminton",sub:"19 Dec 2026 · 4 courts · one game to 21",nLive:"Courts now",nSched:"Schedule",nPlay:"Player ranking",
 loading:"Loading scores…",slow:"Can't reach live scores yet, retrying…",stale:"Scores may be out of date",liveNote:"Live · updates automatically",
-signin:"Firebase is not set up (config.js)",login:"Scorer sign in",logout:"Sign out",import:"Import schedule",notScorer:"This account is not a scorer",user:"Username",pass:"Password",badLogin:"Wrong username or password",empty:"No matches yet",recent:"Recently finished",noRecent:"No finished matches yet",
+signin:"Firebase is not set up (config.js)",login:"Sign in",logout:"Sign out",import:"Import schedule",notScorer:"This account is not a scorer",user:"Username",pass:"Password",badLogin:"Wrong username or password",empty:"No matches yet",recent:"Recently finished",noRecent:"No finished matches yet",
 court:"Court",time:"Time",live:"Playing",pending:"Up next",done:"Finished",next:"Next match",allDone:"All matches finished",
 rankNote:"Finished matches only, ranked by wins, then point difference",hPlayer:"Player",hP:"Played",hW:"Won",hL:"Lost",hPF:"Pts for",hPA:"Pts against",
 foot:"Everyone with this link sees scores update together · Scorers tap a match to add points",
