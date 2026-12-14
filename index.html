@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สาธุ 34 แบดมินตันคู่</title>
+<meta name="description" content="A live scoreboard for a doubles badminton day with four courts. Scorers tap to add rally points up to 21 and everyone with the link sees scores update at the same time. It shows courts now playing, the full timetable and an individual player leaderboard, in a cute chibi style with Thai and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3ec,#2a1630);--card:light-dark(#fff,#3a2142);--soft:light-dark(#fff4f7,#331c3a);
+--ink:light-dark(#4a2342,#ffe9f1);--mute:light-dark(#8a6280,#c9a7bf);
+--a:#ff6f87;--b:#4f9dff;--sun:#ffc63c;--line:light-dark(#f4bfd0,#55305e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mali,"Itim",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:18px 0 8px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mascot{width:88px;height:96px;flex:none}
+.ttl{flex:1 1 220px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+.sub{color:var(--mute);margin:4px 0 0}
+.lang{display:flex;background:var(--card);border-radius:99px;padding:4px;border:2px solid var(--line)}
+.lang button{border:0;background:none;border-radius:99px;min-width:48px;min-height:40px;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+nav{display:flex;gap:8px;margin:14px 0 6px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);padding:9px 18px;border-radius:99px;font-weight:600;min-height:44px}
+nav a.on{background:var(--a);border-color:var(--a);color:#fff}
+.note{font-size:14px;color:var(--mute);min-height:20px;margin:4px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-inline-end:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+section{display:none;padding-bottom:40px}section.on{display:block}
+h2{font-size:24px;margin:18px 0 10px}
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.court{background:var(--card);border-radius:26px;padding:14px;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);text-align:center;cursor:default}
+.court.live{border-color:var(--a);box-shadow:0 6px 0 var(--a)}
+.court[data-w]{cursor:pointer}
+.ch{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);font-weight:600}
+.chip.live{background:var(--a);color:#fff}.chip.done{background:var(--ink);color:var(--bg)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin-top:8px}
+.team{display:grid;justify-items:center;gap:2px}
+.duo{display:flex;justify-content:center}.duo svg{width:52px;height:58px}
+.nm{font-weight:600;font-size:15px;line-height:1.25}
+.sc{font-size:clamp(40px,9vw,58px);font-weight:700;line-height:1}
+.ta .sc{color:var(--a)}.tb .sc{color:var(--b)}
+.win .nm::after{content:" ★";color:var(--sun)}
+.mid{color:var(--mute);font-weight:700}
+.empty{color:var(--mute);padding:26px 0}
+.tl{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.slot .tm{font-weight:700;display:flex;align-items:center}
+.cell{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px;font-size:14px;text-align:start;display:grid;gap:2px;min-height:64px}
+.cell.blank{background:transparent;border-style:dashed}
+.cell.live{border-color:var(--a)}.cell.done{background:var(--soft)}
+.cell .r{display:flex;justify-content:space-between;gap:6px}
+.cell b{font-size:16px}.cell .ra b{color:var(--a)}.cell .rb b{color:var(--b)}
+.cell .won{font-weight:700}
+.ct{display:none;font-size:12px;color:var(--mute)}
+.hdr{font-weight:700;color:var(--mute)}
+@media(max-width:760px){.slot{grid-template-columns:1fr 1fr}.slot .tm{grid-column:1/-1}.hdr{display:none}.ct{display:block}}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+th{font-size:14px;color:var(--mute);text-align:center;font-weight:600;padding:0 6px}
+td{background:var(--card);padding:6px;text-align:center;font-weight:600}
+td:first-child{border-radius:16px 0 0 16px}td:last-child{border-radius:0 16px 16px 0}
+td.p{text-align:start}.p span{display:inline-flex;align-items:center;gap:6px}.p svg{width:36px;height:40px;flex:none}
+tr.top1 td{background:var(--sun);color:#4a2342}
+.pos{color:#1f9d55}.neg{color:#e0475b}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:28px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#2a163099}
+.dl{padding:18px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dh button{border:0;background:var(--soft);border-radius:99px;width:44px;height:44px;font-size:22px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pad{border:0;border-radius:24px;padding:14px 8px;color:#fff;display:grid;justify-items:center;gap:4px;min-height:200px}
+.pad.a{background:var(--a)}.pad.b{background:var(--b)}
+.pad .sc{color:#fff;font-size:72px}.pad:disabled{opacity:.55;cursor:default}
+.pad .plus{font-size:14px;background:#fff3;padding:2px 10px;border-radius:99px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{border:2px solid var(--line);background:var(--soft);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600}
+.edit{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.edit.on{display:grid}
+.edit input{font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);min-height:44px}
+.edit button{grid-column:1/-1}
+.msg{min-height:22px;font-size:14px;color:var(--mute);margin-top:8px}
+.big{font-size:20px;font-weight:700;text-align:center;margin:6px 0}
+footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="top">
+  <svg class="mascot" viewBox="0 0 200 220" aria-hidden="true">
+   <path d="M38 18h124l-34 104H72z" fill="#fff" stroke="#4a2342" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M72 18l12 104M100 18v104M128 18l-12 104" stroke="#f4bfd0" stroke-width="5"/>
+   <path d="M58 76h84l-6 18H64z" fill="#ff6f87"/>
+   <circle cx="100" cy="158" r="54" fill="#ffc63c" stroke="#4a2342" stroke-width="6"/>
+   <ellipse cx="82" cy="152" rx="7" ry="10" fill="#4a2342"/><ellipse cx="118" cy="152" rx="7" ry="10" fill="#4a2342"/>
+   <circle cx="84" cy="148" r="3" fill="#fff"/><circle cx="120" cy="148" r="3" fill="#fff"/>
+   <ellipse cx="68" cy="170" rx="9" ry="5" fill="#ff8fa8"/><ellipse cx="132" cy="170" rx="9" ry="5" fill="#ff8fa8"/>
+   <path d="M92 172q8 9 16 0" stroke="#4a2342" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="ttl">
+   <h1 data-i="title">สาธุ 34 แบดมินตันคู่</h1>
+   <p class="sub" data-i="sub">19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม</p>
+  </div>
+  <div class="lang" role="group" aria-label="ภาษา / Language">
+   <button id="lth" aria-pressed="true">ไทย</button><button id="len" aria-pressed="false">EN</button>
+  </div>
+ </div>
+ <nav>
+  <a href="#live" id="n-live" data-i="nLive">สนามตอนนี้</a>
+  <a href="#schedule" id="n-schedule" data-i="nSched">ตารางแข่ง</a>
+  <a href="#players" id="n-players" data-i="nPlay">อันดับผู้เล่น</a>
+ </nav>
+ <div class="note" id="note" data-i="loading">กำลังโหลดคะแนน…</div>
+</header>
+
+<section id="live">
+ <div class="courts" id="courts"></div>
+ <h2 data-i="recent">จบล่าสุด</h2>
+ <div class="tl" id="recent"></div>
+</section>
+
+<section id="schedule">
+ <div class="tl" id="sched"></div>
+</section>
+
+<section id="players">
+ <p class="sub" data-i="rankNote">นับเฉพาะคู่ที่จบแล้ว เรียงตามจำนวนชนะ แล้วตามแต้มได้เสีย</p>
+ <div class="scroll"><table id="rank"><thead><tr>
+  <th>#</th><th data-i="hPlayer">ผู้เล่น</th><th data-i="hP">แข่ง</th><th data-i="hW">ชนะ</th><th data-i="hL">แพ้</th><th data-i="hPF">แต้มได้</th><th data-i="hPA">แต้มเสีย</th><th>+/-</th>
+ </tr></thead><tbody></tbody></table></div>
+</section>
+<footer><span data-i="foot">ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม</span>
+ <div class="acts" style="margin-top:10px"><button id="bLogin" data-i="login">เข้าสู่ระบบกรรมการ</button><button id="bImport" data-i="import" hidden>นำเข้าตารางแข่ง</button><span id="who"></span></div></footer>
+</div>
+
+<dialog id="dlg"><div class="dl">
+ <div class="dh"><strong id="dTitle"></strong><button id="dClose" aria-label="close">×</button></div>
+ <div class="big" id="dState"></div>
+ <div class="pads">
+  <button class="pad a" id="padA"></button>
+  <button class="pad b" id="padB"></button>
+ </div>
+ <div class="acts" id="acts">
+  <button id="bUndo" data-i="undo">ย้อนแต้ม</button>
+  <button id="bReset" data-i="reset">เริ่มนับใหม่</button>
+  <button id="bEdit" data-i="editNames">แก้ชื่อผู้เล่น</button>
+ </div>
+ <form class="edit" id="edit">
+  <input id="e0" aria-label="A1"><input id="e2" aria-label="B1">
+  <input id="e1" aria-label="A2"><input id="e3" aria-label="B2">
+  <button class="acts" type="submit" data-i="save" style="border:2px solid var(--line);background:var(--sun);border-radius:99px;min-height:44px;font-weight:700">บันทึก</button>
+ </form>
+ <div class="msg" id="dMsg"></div>
+</div></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const WIN=21;
+const T={
+th:{title:"สาธุ 34 แบดมินตันคู่",sub:"19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม",nLive:"สนามตอนนี้",nSched:"ตารางแข่ง",nPlay:"อันดับผู้เล่น",
+loading:"กำลังโหลดคะแนน…",slow:"ยังเชื่อมต่อคะแนนไม่ได้ กำลังลองใหม่…",stale:"คะแนนอาจยังไม่ล่าสุด",liveNote:"ถ่ายทอดสด · อัปเดตอัตโนมัติ",
+signin:"ยังไม่ได้ตั้งค่า Firebase (config.js)",login:"เข้าสู่ระบบกรรมการ",logout:"ออกจากระบบ",import:"นำเข้าตารางแข่ง",notScorer:"บัญชีนี้ไม่ใช่กรรมการ",empty:"ยังไม่มีตารางแข่ง",recent:"จบล่าสุด",noRecent:"ยังไม่มีคู่ที่จบ",
+court:"คอร์ท",time:"เวลา",live:"กำลังแข่ง",pending:"รอแข่ง",done:"จบแล้ว",next:"คู่ถัดไป",allDone:"แข่งครบทุกคู่แล้ว",
+rankNote:"นับเฉพาะคู่ที่จบแล้ว เรียงตามจำนวนชนะ แล้วตามแต้มได้เสีย",hPlayer:"ผู้เล่น",hP:"แข่ง",hW:"ชนะ",hL:"แพ้",hPF:"แต้มได้",hPA:"แต้มเสีย",
+foot:"ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม",
+undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",editNames:"แก้ชื่อผู้เล่น",save:"บันทึก",plus:"+1 แต้ม",
+wins:"ชนะ!",readOnly:"ลิงก์นี้ดูได้อย่างเดียว",saveErr:"บันทึกไม่สำเร็จ ลองอีกครั้ง",resetQ:"กดอีกครั้งเพื่อล้างคะแนนคู่นี้",tapToScore:"แตะฝั่งที่ได้แต้ม",full:"ฐานข้อมูลเต็ม"},
+en:{title:"Sathu 34 Doubles Badminton",sub:"19 Dec 2026 · 4 courts · one game to 21",nLive:"Courts now",nSched:"Schedule",nPlay:"Player ranking",
+loading:"Loading scores…",slow:"Can't reach live scores yet, retrying…",stale:"Scores may be out of date",liveNote:"Live · updates automatically",
+signin:"Firebase is not set up (config.js)",login:"Scorer sign in",logout:"Sign out",import:"Import schedule",notScorer:"This account is not a scorer",empty:"No matches yet",recent:"Recently finished",noRecent:"No finished matches yet",
+court:"Court",time:"Time",live:"Playing",pending:"Up next",done:"Finished",next:"Next match",allDone:"All matches finished",
+rankNote:"Finished matches only, ranked by wins, then point difference",hPlayer:"Player",hP:"Played",hW:"Won",hL:"Lost",hPF:"Pts for",hPA:"Pts against",
+foot:"Everyone with this link sees scores update together · Scorers tap a match to add points",
+undo:"Undo point",reset:"Restart match",editNames:"Edit names",save:"Save",plus:"+1 point",
+wins:"wins!",readOnly:"This link is view only",saveErr:"Couldn't save, try again",resetQ:"Tap again to clear this match",tapToScore:"Tap the side that won the rally",full:"Database is full"}};
+let lang="th";try{lang=localStorage.getItem("bdLang")||"th"}catch(e){}
+const t=k=>T[lang][k]??k;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let M=[];let canW=false;let db=null;let openId=null;let noteKey="loading";
+const busy={},want={};
+
+function hash(s){let h=7;for(const c of String(s))h=(h*31+c.codePointAt(0))>>>0;return h}
+const HAIR=["#3b2a2a","#6b3e26","#1f1f2e","#c77d3a","#8a4fa3","#d4567a","#2f5d8a"];
+const SKIN=["#ffe0c7","#f9cfa8","#eab48a","#d99d74"];
+function chibi(name,shirt){
+ const h=hash(name),hc=HAIR[h%7],sk=SKIN[(h>>>3)%4],st=(h>>>5)%3;
+ const bang="M10 31Q9 6 32 6Q55 6 54 31Q47 17 33 20Q20 15 10 31Z";
+ const hair=st==0?`<path d="${bang}" fill="${hc}"/>`:
+  st==1?`<circle cx="9" cy="26" r="8" fill="${hc}"/><circle cx="55" cy="26" r="8" fill="${hc}"/><path d="${bang}" fill="${hc}"/>`:
+  `<path d="M11 29L14 8L23 15L32 3L41 15L50 8L53 29Q45 16 32 18Q19 16 11 29Z" fill="${hc}"/>`;
+ return `<svg viewBox="0 0 64 72" aria-hidden="true"><rect x="16" y="50" width="32" height="24" rx="12" fill="${shirt}"/><circle cx="32" cy="31" r="22" fill="${sk}"/>${hair}<ellipse cx="24" cy="34" rx="3.3" ry="4.4" fill="#2a1a2a"/><ellipse cx="40" cy="34" rx="3.3" ry="4.4" fill="#2a1a2a"/><circle cx="25.2" cy="32.4" r="1.3" fill="#fff"/><circle cx="41.2" cy="32.4" r="1.3" fill="#fff"/><ellipse cx="17" cy="41" rx="4" ry="2.4" fill="#ff8fa8" opacity=".7"/><ellipse cx="47" cy="41" rx="4" ry="2.4" fill="#ff8fa8" opacity=".7"/><path d="M29 42.5q3 3 6 0" stroke="#2a1a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+}
+const names=a=>(a||[]).map(esc).join(" + ");
+const stTxt=s=>t(s==="live"?"live":s==="done"?"done":"pending");
+
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(k!=="loading")e.textContent=t(k)});
+ document.title=t("title");
+ $("lth").setAttribute("aria-pressed",lang==="th");$("len").setAttribute("aria-pressed",lang==="en");
+ setNote(noteKey);render();
+}
+function setNote(k){noteKey=k;const n=$("note");n.textContent="";if(k==="liveNote"){const d=document.createElement("span");d.className="dot";n.append(d)}n.append(t(k))}
+
+function teamHTML(m,side){
+ const p=side==="a"?m.a:m.b,sc=side==="a"?m.sa:m.sb,col=side==="a"?"#ff6f87":"#4f9dff";
+ return `<div class="team t${side}${m.w===side?" win":""}"><div class="duo">${chibi(p?.[0],col)}${chibi(p?.[1],col)}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div></div>`;
+}
+function renderLive(){
+ const out=[];
+ for(let c=1;c<=4;c++){
+  const cm=M.filter(m=>m.c===c);
+  const m=cm.find(m=>m.st==="live")||cm.find(m=>m.st!=="done");
+  if(!m){out.push(`<div class="court"><div class="ch"><span>${t("court")} ${c}</span></div><div class="empty">${cm.length?t("allDone"):"–"}</div></div>`);continue}
+  out.push(`<div class="court ${m.st}" ${canW!==false?`data-w="${esc(m.id)}" role="button" tabindex="0"`:""}><div class="ch"><span>${t("court")} ${c} · ${esc(m.t)}</span><span class="chip ${m.st}">${m.st==="live"?t("live"):t("next")}</span></div><div class="vs">${teamHTML(m,"a")}<div class="mid">VS</div>${teamHTML(m,"b")}</div></div>`);
+ }
+ $("courts").innerHTML=out.join("");
+ const done=M.filter(m=>m.st==="done").sort((x,y)=>(y.at||0)-(x.at||0)).slice(0,6);
+ $("recent").innerHTML=done.length?done.map(m=>`<div class="cell done" ${canW!==false?`data-w="${esc(m.id)}" role="button" tabindex="0"`:""}>${cellBody(m,true)}</div>`).join(""):`<div class="empty">${t("noRecent")}</div>`;
+}
+function cellBody(m,showCourt){
+ return `<div class="r"><span class="ct" ${showCourt?'style="display:block"':""}>${t("court")} ${m.c} · ${esc(m.t)}</span></div>
+ <div class="r ra"><span class="${m.w==="a"?"won":""}">${names(m.a)}</span><b>${m.st==="pending"?"":m.sa|0}</b></div>
+ <div class="r rb"><span class="${m.w==="b"?"won":""}">${names(m.b)}</span><b>${m.st==="pending"?"":m.sb|0}</b></div>
+ ${m.st==="live"?`<span class="chip live" style="justify-self:start">${t("live")}</span>`:""}`;
+}
+function renderSched(){
+ if(!M.length){$("sched").innerHTML=`<div class="empty">${t("empty")}</div>`;return}
+ const times=[...new Set(M.slice().sort((x,y)=>x.n-y.n).map(m=>m.t))];
+ const head=`<div class="slot hdr"><div>${t("time")}</div>${[1,2,3,4].map(c=>`<div>${t("court")} ${c}</div>`).join("")}</div>`;
+ $("sched").innerHTML=head+times.map(tm=>`<div class="slot"><div class="tm">${esc(tm)}</div>${[1,2,3,4].map(c=>{
+  const m=M.find(m=>m.t===tm&&m.c===c);
+  if(!m)return `<div class="cell blank"></div>`;
+  return `<div class="cell ${m.st}" ${canW!==false?`data-w="${esc(m.id)}" role="button" tabindex="0"`:""}><span class="ct">${t("court")} ${c}</span>${cellBody(m,false)}</div>`}).join("")}</div>`).join("");
+}
+function renderRank(){
+ const P={};
+ const add=(n,w,f,a)=>{if(!n)return;const p=P[n]||(P[n]={n,p:0,w:0,l:0,f:0,a:0});p.p++;w?p.w++:p.l++;p.f+=f;p.a+=a};
+ for(const m of M){
+  for(const n of [...(m.a||[]),...(m.b||[])])if(n&&!P[n])P[n]={n,p:0,w:0,l:0,f:0,a:0};
+  if(m.st!=="done")continue;
+  for(const n of m.a||[])add(n,m.w==="a",m.sa|0,m.sb|0);
+  for(const n of m.b||[])add(n,m.w==="b",m.sb|0,m.sa|0);
+ }
+ const L=Object.values(P).sort((x,y)=>y.w-x.w||(y.f-y.a)-(x.f-x.a)||y.f-x.f||x.n.localeCompare(y.n,"th"));
+ $("rank").tBodies[0].innerHTML=L.map((p,i)=>{const d=p.f-p.a;return `<tr class="${i===0&&p.w>0?"top1":""}"><td>${i+1}</td><td class="p"><span>${chibi(p.n,i===0&&p.w>0?"#ff6f87":"#c9a7d9")}${esc(p.n)}</span></td><td>${p.p}</td><td>${p.w}</td><td>${p.l}</td><td>${p.f}</td><td>${p.a}</td><td class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</td></tr>`}).join("");
+}
+function render(){renderLive();renderSched();renderRank();if(openId)renderDlg()}
+
+function route(){
+ const h=(location.hash||"#live").slice(1);const v=["live","schedule","players"].includes(h)?h:"live";
+ for(const s of ["live","schedule","players"]){$(s).classList.toggle("on",s===v);$("n-"+s).classList.toggle("on",s===v)}
+}
+
+/* scoring */
+const cur=id=>want[id]||M.find(m=>m.id===id);
+function stateFrom(m,hist){
+ const sa=[...hist].filter(c=>c==="a").length,sb=hist.length-sa;
+ const w=sa>=WIN?"a":sb>=WIN?"b":null;
+ return {hist,sa,sb,w,st:w?"done":hist.length?"live":"pending",at:w?(m.at&&m.w===w?m.at:Date.now()):null};
+}
+async function push(id,patch){
+ const base=cur(id);want[id]={...base,...patch};
+ const i=M.findIndex(m=>m.id===id);if(i>=0)M[i]={...M[i],...patch};
+ render();
+ if(busy[id])return;busy[id]=true;
+ try{
+  while(want[id]){
+   const w=want[id];delete want[id];
+   await db.doc("matches/"+id).update({a:w.a,b:w.b,hist:w.hist,sa:w.sa,sb:w.sb,w:w.w,st:w.st,at:w.at});
+  }
+  $("dMsg").textContent="";
+ }catch(e){
+  delete want[id];
+  if(e&&e.code==="permission-denied"){canW=false;$("dMsg").textContent=t("readOnly");render()}
+  else $("dMsg").textContent=e&&e.code==="quota_exceeded"?t("full"):t("saveErr");
+ }finally{busy[id]=false}
+}
+function point(side){const m=cur(openId);if(!m||m.w)return;push(openId,stateFrom(m,(m.hist||"")+side))}
+function undo(){const m=cur(openId);if(!m||!m.hist)return;push(openId,stateFrom(m,m.hist.slice(0,-1)))}
+let resetArm=0;
+function reset(){const m=cur(openId);if(!m)return;
+ if(Date.now()-resetArm>4000){resetArm=Date.now();$("dMsg").textContent=t("resetQ");return}
+ resetArm=0;push(openId,stateFrom(m,""))}
+
+function renderDlg(){
+ const m=cur(openId);if(!m)return;
+ $("dTitle").textContent=`${t("court")} ${m.c} · ${m.t}`;
+ const ro=canW===false;
+ const pad=(side)=>{const p=side==="a"?m.a:m.b,sc=side==="a"?m.sa:m.sb,col=side==="a"?"#ffd0d8":"#d3e6ff";
+  return `<div class="duo">${chibi(p?.[0],col)}${chibi(p?.[1],col)}</div><div class="nm">${names(p)}</div><div class="sc">${sc|0}</div>${ro||m.w?"":`<span class="plus">${t("plus")}</span>`}`};
+ $("padA").innerHTML=pad("a");$("padB").innerHTML=pad("b");
+ $("padA").disabled=$("padB").disabled=ro||!!m.w;
+ const st=$("dState");
+ st.textContent=m.w?`${(m.w==="a"?m.a:m.b).join(" + ")} ${t("wins")}`:m.st==="live"?t("live"):ro?t("pending"):t("tapToScore");
+ $("acts").style.display=ro?"none":"flex";
+ if(ro)$("edit").classList.remove("on");
+}
+function openDlg(id){openId=id;resetArm=0;$("dMsg").textContent=canW===false?t("readOnly"):"";$("edit").classList.remove("on");renderDlg();const d=$("dlg");if(!d.open)d.showModal()}
+$("dlg").addEventListener("close",()=>{openId=null});
+$("dClose").addEventListener("click",()=>$("dlg").close());
+$("padA").addEventListener("click",()=>point("a"));
+$("padB").addEventListener("click",()=>point("b"));
+$("bUndo").addEventListener("click",undo);
+$("bReset").addEventListener("click",reset);
+$("bEdit").addEventListener("click",()=>{const m=cur(openId);if(!m)return;const e=$("edit");e.classList.toggle("on");
+ [m.a?.[0],m.a?.[1],m.b?.[0],m.b?.[1]].forEach((v,i)=>$("e"+i).value=v||"")});
+$("edit").addEventListener("submit",ev=>{ev.preventDefault();const v=i=>$("e"+i).value.trim();
+ push(openId,{a:[v(0),v(1)],b:[v(2),v(3)]});$("edit").classList.remove("on")});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-w]");if(el&&db)openDlg(el.dataset.w)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.w&&db){e.preventDefault();openDlg(e.target.dataset.w)}});
+$("lth").addEventListener("click",()=>{lang="th";try{localStorage.setItem("bdLang",lang)}catch(e){}applyLang()});
+$("len").addEventListener("click",()=>{lang="en";try{localStorage.setItem("bdLang",lang)}catch(e){}applyLang()});
+addEventListener("hashchange",route);
+route();applyLang();
+
+(()=>{
+ const timer=setTimeout(()=>setNote(M.length?"stale":"slow"),10000);
+ const cfg=window.FIREBASE_CONFIG;
+ if(!window.firebase||!cfg||!cfg.projectId){clearTimeout(timer);setNote("signin");$("bLogin").hidden=true;return}
+ firebase.initializeApp(cfg);
+ db=firebase.firestore();
+ const auth=firebase.auth();
+ const allow=(window.SCORERS||[]).map(x=>String(x).toLowerCase());
+ let me=null;
+ auth.onAuthStateChanged(u=>{
+  me=u;canW=!!u&&(!allow.length||allow.includes((u.email||"").toLowerCase()));
+  $("bLogin").textContent=t(u?"logout":"login");$("bLogin").dataset.i=u?"logout":"login";
+  $("who").textContent=u?(u.email||"")+(canW?"":" · "+t("notScorer")):"";
+  $("bImport").hidden=!(canW&&!M.length);
+  render();
+ });
+ $("bLogin").addEventListener("click",()=>{if(me)auth.signOut();else auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$("who").textContent=e.message})});
+ $("bImport").addEventListener("click",async()=>{
+  $("bImport").disabled=true;
+  try{const L=await (await fetch("matches.json")).json();const b=db.batch();
+   for(const m of L){const {id,...d}=m;b.set(db.doc("matches/"+id),d)}await b.commit()}
+  catch(e){$("who").textContent=e.message}finally{$("bImport").disabled=false}
+ });
+ db.collection("matches").onSnapshot({includeMetadataChanges:true},s=>{
+  M=s.docs.map(d=>({id:d.id,...d.data()}));
+  for(const id in want){const i=M.findIndex(m=>m.id===id);if(i>=0)M[i]={...M[i],...want[id]}}
+  if(!s.metadata.fromCache){clearTimeout(timer);setNote("liveNote")}
+  $("bImport").hidden=!(canW&&!M.length);
+  render();
+ },e=>{clearTimeout(timer);setNote(M.length?"stale":"slow")});
+})();
+}
+</script>
+</body>
+</html>
