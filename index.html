@@ -183,7 +183,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 <script src="config.js?v=3"></script>
 <script>
 {
-const WIN=21;
+const WIN=21;const GUEST="รับเชิญ";
 const T={
 th:{title:"สาธุ 34 แบดมินตันคู่",sub:"19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม",nLive:"สนามตอนนี้",nSched:"ตารางแข่ง",nPlay:"อันดับผู้เล่น",
 loading:"กำลังโหลดคะแนน…",slow:"ยังเชื่อมต่อคะแนนไม่ได้ กำลังลองใหม่…",stale:"คะแนนอาจยังไม่ล่าสุด",liveNote:"ถ่ายทอดสด · อัปเดตอัตโนมัติ",
@@ -265,9 +265,9 @@ function renderSched(){
 }
 function renderRank(){
  const P={};
- const add=(n,w,f,a)=>{if(!n)return;const p=P[n]||(P[n]={n,p:0,w:0,l:0,f:0,a:0});p.p++;w?p.w++:p.l++;p.f+=f;p.a+=a};
+ const add=(n,w,f,a)=>{if(!n||n===GUEST)return;const p=P[n]||(P[n]={n,p:0,w:0,l:0,f:0,a:0});p.p++;w?p.w++:p.l++;p.f+=f;p.a+=a};
  for(const m of M){
-  for(const n of [...(m.a||[]),...(m.b||[])])if(n&&!P[n])P[n]={n,p:0,w:0,l:0,f:0,a:0};
+  for(const n of [...(m.a||[]),...(m.b||[])])if(n&&n!==GUEST&&!P[n])P[n]={n,p:0,w:0,l:0,f:0,a:0};
   if(m.st!=="done")continue;
   for(const n of m.a||[])add(n,m.w==="a",m.sa|0,m.sb|0);
   for(const n of m.b||[])add(n,m.w==="b",m.sb|0,m.sa|0);
@@ -379,7 +379,7 @@ route();applyLang();
  $("bSync").addEventListener("click",async()=>{
   $("bSync").disabled=true;
   try{const L=await (await fetch("matches.json?x="+Date.now(),{cache:"no-store"})).json();const b=db.batch();
-   for(const m of L){if(M.some(x=>x.id===m.id))b.update(db.doc("matches/"+m.id),{n:m.n,t:m.t,c:m.c});else{const {id,...d}=m;b.set(db.doc("matches/"+id),d)}}
+   for(const m of L){const ex=M.find(x=>x.id===m.id);if(ex)b.update(db.doc("matches/"+m.id),ex.st==="pending"?{n:m.n,t:m.t,c:m.c,a:m.a,b:m.b}:{n:m.n,t:m.t,c:m.c});else{const {id,...d}=m;b.set(db.doc("matches/"+id),d)}}
    await b.commit();$("who").textContent=t("synced")}
   catch(e){$("who").textContent=e.message}finally{$("bSync").disabled=false}
  });
