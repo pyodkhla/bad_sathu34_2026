@@ -9,3 +9,5 @@ window.FIREBASE_CONFIG = {
 };
 // รายชื่อกรรมการกำหนดใน Firestore rules บน Firebase Console (ไม่เก็บอีเมลไว้ใน repo สาธารณะ)
 window.SCORERS = [];
+// ชื่อผู้ใช้ "admin" จะล็อกอินเป็น admin@badsathu34.app ใน Firebase Authentication
+window.LOGIN_DOMAIN = "badsathu34.app";
