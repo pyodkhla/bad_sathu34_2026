@@ -379,7 +379,7 @@ route();applyLang();
  $("bSync").addEventListener("click",async()=>{
   $("bSync").disabled=true;
   try{const L=await (await fetch("matches.json?x="+Date.now(),{cache:"no-store"})).json();const b=db.batch();
-   for(const m of L){const ex=M.find(x=>x.id===m.id);if(ex)b.update(db.doc("matches/"+m.id),ex.st==="pending"?{n:m.n,t:m.t,c:m.c,a:m.a,b:m.b}:{n:m.n,t:m.t,c:m.c});else{const {id,...d}=m;b.set(db.doc("matches/"+id),d)}}
+   for(const m of L){const ex=M.find(x=>x.id===m.id);if(m.fix){const {id,fix,...d}=m;b.set(db.doc("matches/"+id),d)}else if(ex)b.update(db.doc("matches/"+m.id),ex.st==="pending"?{n:m.n,t:m.t,c:m.c,a:m.a,b:m.b}:{n:m.n,t:m.t,c:m.c});else{const {id,...d}=m;b.set(db.doc("matches/"+id),d)}}
    await b.commit();$("who").textContent=t("synced")}
   catch(e){$("who").textContent=e.message}finally{$("bSync").disabled=false}
  });
