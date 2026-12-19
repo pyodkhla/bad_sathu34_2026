@@ -165,8 +165,8 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
   <button id="bEdit" data-i="editNames">แก้ชื่อผู้เล่น</button>
  </div>
  <form class="edit" id="key">
-  <input id="kA" type="number" min="0" max="21" inputmode="numeric" style="border-color:var(--a)" aria-label="A">
-  <input id="kB" type="number" min="0" max="21" inputmode="numeric" style="border-color:var(--b)" aria-label="B">
+  <input id="kA" type="number" min="0" max="30" inputmode="numeric" style="border-color:var(--a)" aria-label="A">
+  <input id="kB" type="number" min="0" max="30" inputmode="numeric" style="border-color:var(--b)" aria-label="B">
   <button type="submit" data-i="save" style="border:2px solid var(--line);background:var(--sun);border-radius:99px;min-height:44px;font-weight:700">บันทึก</button>
  </form>
  <form class="edit" id="edit">
@@ -183,23 +183,24 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px}
 <script src="config.js?v=3"></script>
 <script>
 {
-const WIN=21;const GUEST="รับเชิญ";
+const WIN=21,CAP=30;const wins=(x,y)=>(x>=WIN&&x-y>=2)||x>=CAP;
+const okScore=(a,b)=>{if(a<0||b<0||a>CAP||b>CAP)return false;const wa=wins(a,b),wb=wins(b,a);if(wa&&wb)return false;if(wa||wb){const w=Math.max(a,b),l=Math.min(a,b);return w===WIN?l<=WIN-2:(l===w-2||(w===CAP&&l===CAP-1))}return Math.max(a,b)<=WIN-1||Math.abs(a-b)<=1};const GUEST="รับเชิญ";
 const T={
-th:{title:"สาธุ 34 แบดมินตันคู่",sub:"19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม",nLive:"สนามตอนนี้",nSched:"ตารางแข่ง",nPlay:"อันดับผู้เล่น",
+th:{title:"สาธุ 34 แบดมินตันคู่",sub:"19 ธ.ค. 2569 · 4 คอร์ท · เกมเดียว 21 แต้ม (ดิวส์ถึง 30)",nLive:"สนามตอนนี้",nSched:"ตารางแข่ง",nPlay:"อันดับผู้เล่น",
 loading:"กำลังโหลดคะแนน…",slow:"ยังเชื่อมต่อคะแนนไม่ได้ กำลังลองใหม่…",stale:"คะแนนอาจยังไม่ล่าสุด",liveNote:"ถ่ายทอดสด · อัปเดตอัตโนมัติ",
 signin:"ยังไม่ได้ตั้งค่า Firebase (config.js)",login:"เข้าสู่ระบบ",logout:"ออกจากระบบ",import:"นำเข้าตารางแข่ง",sync:"อัปเดตเวลาและคอร์ทตามตารางล่าสุด",synced:"อัปเดตเวลาแล้ว",notScorer:"บัญชีนี้ไม่ใช่กรรมการ",user:"ชื่อผู้ใช้",pass:"รหัสผ่าน",badLogin:"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",empty:"ยังไม่มีตารางแข่ง",recent:"จบล่าสุด",noRecent:"ยังไม่มีคู่ที่จบ",
 court:"คอร์ท",time:"เวลา",live:"กำลังแข่ง",pending:"รอแข่ง",done:"จบแล้ว",next:"คู่ถัดไป",allDone:"แข่งครบทุกคู่แล้ว",
 rankNote:"นับเฉพาะคู่ที่จบแล้ว เรียงตามจำนวนชนะ แล้วตามแต้มได้เสีย",hPlayer:"ผู้เล่น",hP:"แข่ง",hW:"ชนะ",hL:"แพ้",hPF:"แต้มได้",hPA:"แต้มเสีย",
 foot:"ทุกคนที่เปิดลิงก์นี้เห็นคะแนนอัปเดตพร้อมกัน · กรรมการกดที่คู่แข่งเพื่อนับแต้ม",
-undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",editNames:"แก้ชื่อผู้เล่น",keyIn:"ใส่คะแนนเอง",badScore:"คะแนนต้องอยู่ระหว่าง 0–21 และชนะได้ฝั่งเดียว",save:"บันทึก",plus:"+1 แต้ม",
+undo:"ย้อนแต้ม",reset:"เริ่มนับใหม่",editNames:"แก้ชื่อผู้เล่น",keyIn:"ใส่คะแนนเอง",badScore:"คะแนนไม่ถูกต้อง: ชนะที่ 21 ต้องนำ 2 แต้ม ถ้าดิวส์ต้องนำ 2 แต้ม สูงสุด 30",save:"บันทึก",plus:"+1 แต้ม",
 wins:"ชนะ!",readOnly:"ลิงก์นี้ดูได้อย่างเดียว",saveErr:"บันทึกไม่สำเร็จ ลองอีกครั้ง",resetQ:"กดอีกครั้งเพื่อล้างคะแนนคู่นี้",tapToScore:"แตะฝั่งที่ได้แต้ม",full:"ฐานข้อมูลเต็ม"},
-en:{title:"Sathu 34 Doubles Badminton",sub:"19 Dec 2026 · 4 courts · one game to 21",nLive:"Courts now",nSched:"Schedule",nPlay:"Player ranking",
+en:{title:"Sathu 34 Doubles Badminton",sub:"19 Dec 2026 · 4 courts · one game to 21 (deuce to 30)",nLive:"Courts now",nSched:"Schedule",nPlay:"Player ranking",
 loading:"Loading scores…",slow:"Can't reach live scores yet, retrying…",stale:"Scores may be out of date",liveNote:"Live · updates automatically",
 signin:"Firebase is not set up (config.js)",login:"Sign in",logout:"Sign out",import:"Import schedule",sync:"Apply latest times and courts",synced:"Times updated",notScorer:"This account is not a scorer",user:"Username",pass:"Password",badLogin:"Wrong username or password",empty:"No matches yet",recent:"Recently finished",noRecent:"No finished matches yet",
 court:"Court",time:"Time",live:"Playing",pending:"Up next",done:"Finished",next:"Next match",allDone:"All matches finished",
 rankNote:"Finished matches only, ranked by wins, then point difference",hPlayer:"Player",hP:"Played",hW:"Won",hL:"Lost",hPF:"Pts for",hPA:"Pts against",
 foot:"Everyone with this link sees scores update together · Scorers tap a match to add points",
-undo:"Undo point",reset:"Restart match",editNames:"Edit names",keyIn:"Type score",badScore:"Scores must be 0–21 with only one winner",save:"Save",plus:"+1 point",
+undo:"Undo point",reset:"Restart match",editNames:"Edit names",keyIn:"Type score",badScore:"Invalid score: win by 2 from 21, capped at 30",save:"Save",plus:"+1 point",
 wins:"wins!",readOnly:"This link is view only",saveErr:"Couldn't save, try again",resetQ:"Tap again to clear this match",tapToScore:"Tap the side that won the rally",full:"Database is full"}};
 let lang="th";try{lang=localStorage.getItem("bdLang")||"th"}catch(e){}
 const t=k=>T[lang][k]??k;
@@ -286,7 +287,7 @@ function route(){
 const cur=id=>want[id]||M.find(m=>m.id===id);
 function stateFrom(m,hist){
  const sa=[...hist].filter(c=>c==="a").length,sb=hist.length-sa;
- const w=sa>=WIN?"a":sb>=WIN?"b":null;
+ const w=wins(sa,sb)?"a":wins(sb,sa)?"b":null;
  return {hist,sa,sb,w,st:w?"done":hist.length?"live":"pending",at:w?(m.at&&m.w===w?m.at:Date.now()):null};
 }
 async function push(id,patch){
@@ -338,7 +339,7 @@ $("bEdit").addEventListener("click",()=>{const m=cur(openId);if(!m)return;$("key
 $("bKey").addEventListener("click",()=>{const m=cur(openId);if(!m)return;$("edit").classList.remove("on");const k=$("key");k.classList.toggle("on");$("kA").value=m.sa|0;$("kB").value=m.sb|0;if(k.classList.contains("on"))$("kA").focus()});
 $("key").addEventListener("submit",ev=>{ev.preventDefault();const m=cur(openId);if(!m)return;
  const a=Number($("kA").value),b=Number($("kB").value);
- if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>WIN||b>WIN||(a===WIN&&b===WIN)){$("dMsg").textContent=t("badScore");return}
+ if(!Number.isInteger(a)||!Number.isInteger(b)||!okScore(a,b)){$("dMsg").textContent=t("badScore");return}
  $("dMsg").textContent="";push(openId,stateFrom(m,"a".repeat(a)+"b".repeat(b)));$("key").classList.remove("on")});
 $("edit").addEventListener("submit",ev=>{ev.preventDefault();const v=i=>$("e"+i).value.trim();
  push(openId,{a:[v(0),v(1)].filter(Boolean),b:[v(2),v(3)].filter(Boolean)});$("edit").classList.remove("on")});
