@@ -269,8 +269,8 @@ function renderRank(){
  for(const m of M){
   for(const n of [...(m.a||[]),...(m.b||[])])if(n&&n!==GUEST&&!P[n])P[n]={n,p:0,w:0,l:0,f:0,a:0};
   if(m.st!=="done")continue;
-  for(const n of m.a||[])add(n,m.w==="a",m.sa|0,m.sb|0);
-  for(const n of m.b||[])add(n,m.w==="b",m.sb|0,m.sa|0);
+  for(const n of new Set(m.a||[]))add(n,m.w==="a",m.sa|0,m.sb|0);
+  for(const n of new Set(m.b||[]))add(n,m.w==="b",m.sb|0,m.sa|0);
  }
  const L=Object.values(P).sort((x,y)=>y.w-x.w||(y.f-y.a)-(x.f-x.a)||y.f-x.f||x.n.localeCompare(y.n,"th"));
  $("rank").tBodies[0].innerHTML=L.map((p,i)=>{const d=p.f-p.a;return `<tr class="${i===0&&p.w>0?"top1":""}"><td>${i+1}</td><td class="p"><span>${chibi(p.n,i===0&&p.w>0?"#ff6f87":"#c9a7d9")}${esc(p.n)}</span></td><td>${p.p}</td><td>${p.w}</td><td>${p.l}</td><td>${p.f}</td><td>${p.a}</td><td class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</td></tr>`}).join("");
